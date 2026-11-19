@@ -2,7 +2,7 @@ import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { AlertCircle, BookOpen, CheckCircle2, ChevronRight, FileUp, PlusCircle } from 'lucide-react';
+import { AlertCircle, BookOpen, CheckCircle2, ChevronRight, FileUp, PlusCircle, Wand2 } from 'lucide-react';
 import { getCurrentUser } from '@/lib/auth';
 import { createClient } from '@/lib/supabase/server';
 import {
@@ -113,6 +113,16 @@ async function InstructorContent() {
                     </div>
                     <ChevronRight className="w-5 h-5 text-neutral-500 shrink-0" aria-hidden="true" />
                   </Link>
+                  {total > 0 && (
+                    // AI ideas for this course's assignments (docs/ai-ideas.md).
+                    <Link
+                      href={`/instructor/courses/${c.id}/ideas`}
+                      className="mt-2 ml-5 inline-flex items-center gap-1.5 text-sm font-bold text-[#BA0C2F] underline-offset-4 hover:underline rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#BA0C2F]"
+                    >
+                      <Wand2 className="w-4 h-4" aria-hidden="true" />
+                      Get AI ideas for {c.code ?? 'this course'}
+                    </Link>
+                  )}
                 </li>
               );
             })}

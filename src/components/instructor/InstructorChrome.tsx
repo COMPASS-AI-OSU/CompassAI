@@ -23,7 +23,7 @@ export function InstructorHeader({ email, firstName }: { email: string; firstNam
           <CompassMark className="w-8 h-8 sm:w-9 sm:h-9 shrink-0" />
           {/* On phones the wordmark makes room for the buttons; the mark still links home. */}
           <span className="hidden min-[420px]:inline text-xl font-semibold font-serif tracking-tight text-neutral-950">Compass</span>
-          <span className="font-hand text-xl leading-none text-[#BA0C2F] -rotate-3">instructor</span>
+          <span className="hidden min-[340px]:inline font-hand text-xl leading-none text-[#BA0C2F] -rotate-3 whitespace-nowrap">instructor</span>
         </Link>
         <div className="flex items-center gap-2 sm:gap-3 text-sm shrink-0">
           <ThemeToggle />
