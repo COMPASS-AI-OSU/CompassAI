@@ -2,7 +2,7 @@ import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { AlertTriangle, ArrowLeft, CheckCircle2, ExternalLink, FileText } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, CheckCircle2, ExternalLink, FileText, Wand2 } from 'lucide-react';
 import { getCurrentUser } from '@/lib/auth';
 import { createClient } from '@/lib/supabase/server';
 import { InstructorHeader, NotAllowed, PageLoading } from '@/components/instructor/InstructorChrome';
@@ -151,9 +151,20 @@ async function CourseReview({ params, searchParams }: PageProps<'/instructor/cou
 
         <section aria-labelledby="assignments-heading" className="space-y-4">
           <div className="flex flex-wrap items-end justify-between gap-3">
-            <h2 id="assignments-heading" className="text-xl font-bold text-neutral-950">
-              Assignments
-            </h2>
+            <div className="flex flex-wrap items-center gap-3">
+              <h2 id="assignments-heading" className="text-xl font-bold text-neutral-950">
+                Assignments
+              </h2>
+              {rows.length > 0 && (
+                // Ideas for using AI in each assignment, plus a new AI assignment and syllabus wording.
+                <Link
+                  href={`/instructor/courses/${course.id}/ideas`}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-ink text-paper hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#BA0C2F] focus-visible:ring-offset-2"
+                >
+                  <Wand2 className="w-3.5 h-3.5" aria-hidden="true" /> Get AI ideas
+                </Link>
+              )}
+            </div>
             {rows.length > 0 && (
               <p
                 className={`inline-flex items-center gap-1.5 text-sm font-bold ${

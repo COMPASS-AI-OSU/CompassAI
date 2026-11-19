@@ -14,25 +14,27 @@ export const secondaryButton = `${buttonLink} bg-white border-2 border-neutral-9
 export function InstructorHeader({ email, firstName }: { email: string; firstName?: string }) {
   return (
     <header className="w-full bg-neutral-50/90 text-neutral-900 border-b border-neutral-300">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4">
         <Link
           href="/instructor"
-          className="flex items-center gap-2.5 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-[#BA0C2F]"
+          aria-label="Compass instructor dashboard"
+          className="flex items-center gap-2 sm:gap-2.5 min-w-0 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-[#BA0C2F]"
         >
-          <CompassMark className="w-9 h-9" />
-          <span className="text-xl font-semibold font-serif tracking-tight text-neutral-950">Compass</span>
+          <CompassMark className="w-8 h-8 sm:w-9 sm:h-9 shrink-0" />
+          {/* On phones the wordmark makes room for the buttons; the mark still links home. */}
+          <span className="hidden min-[420px]:inline text-xl font-semibold font-serif tracking-tight text-neutral-950">Compass</span>
           <span className="font-hand text-xl leading-none text-[#BA0C2F] -rotate-3">instructor</span>
         </Link>
-        <div className="flex items-center gap-3 text-sm">
+        <div className="flex items-center gap-2 sm:gap-3 text-sm shrink-0">
           <ThemeToggle />
           <NameMenu email={email} firstName={firstName} />
           <form action={signOut}>
             <button
               type="submit"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-neutral-400 text-neutral-800 hover:bg-neutral-200 font-semibold cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#BA0C2F]"
+              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 min-h-9 rounded-lg border border-neutral-400 text-neutral-800 hover:bg-neutral-200 font-semibold cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#BA0C2F]"
             >
               <LogOut className="w-4 h-4" aria-hidden="true" />
-              Sign out
+              <span className="sr-only sm:not-sr-only">Sign out</span>
             </button>
           </form>
         </div>
