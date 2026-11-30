@@ -1,0 +1,57 @@
+# Daily check that the live site's AI and database work (/api/health).
+# On failure it opens one issue (or comments on the open one) so the team sees it, and the job
+# fails, so GitHub emails the workflow owner. Run it by hand from the Actions tab any time.
+name: Live site health check
+
+on:
+  schedule:
+    - cron: '37 12 * * *' # every day, 7:37 AM Eastern (12:37 UTC in winter)
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SITE: https://compassai-xi.vercel.app
+    steps:
+      - name: Check /api/health (3 tries)
+        id: check
+        run: |
+          for attempt in 1 2 3; do
+            code=$(curl -sS -o body.json -w '%{http_code}' --max-time 30 "$SITE/api/health" || echo 000)
+            echo "Attempt $attempt: HTTP $code"; cat body.json 2>/dev/null || true; echo
+            if [ "$code" = "200" ]; then exit 0; fi
+            sleep 20
+          done
+          echo "status=$code" >> "$GITHUB_OUTPUT"
+          exit 1
+
+      - name: Open or update an issue
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          title="Live site health check failed"
+          body="The daily check of $SITE/api/health failed on $(date -u '+%Y-%m-%d %H:%M UTC').
+
+          Response:
+          \`\`\`
+          $(cat body.json 2>/dev/null || echo 'no response')
+          \`\`\`
+
+          - **ai_compass / ai_import failed (401)**: the Anthropic API key expired or was revoked. Make a new key in console.anthropic.com, update ANTHROPIC_API_KEY in Vercel (Production and Preview), and redeploy Production.
+          - **failed (404)**: a model was retired; update COMPASS_MODEL or IMPORT_MODEL.
+          - **database failed**: check the Supabase project status.
+
+          Run log: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          existing=$(gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[0].number')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body "$body"
+          else
+            gh issue create --title "$title" --body "$body"
+          fi
