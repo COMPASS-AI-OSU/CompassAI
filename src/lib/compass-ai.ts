@@ -37,10 +37,12 @@ Return:
 
 Choose "not_allowed" only when a line in the text itself forbids what the student describes. A line that permits some other use of AI does not forbid this one: if nothing forbids or permits it, choose "ask_instructor".
 
-When the rules for the assignment and the course's general policy differ, follow the assignment's rules. When you are unsure, choose "ask_instructor". Never say "allowed" without a quote.`;
+When the rules for the assignment and the course's general policy differ, follow the assignment's rules. When you are unsure, choose "ask_instructor". Never say "allowed" without a quote.
+
+The instructor's AI level is a one-word summary for doing the assignment itself. The instructor's comment says more and can permit or limit specific uses. Studying or preparing for a test, quiz or exam (flashcards, practice questions, explaining concepts) is a different use from using AI while taking it or to complete the work. So when the comment explicitly permits the use the student describes, such as studying, choose "allowed" and quote the comment, even if the AI level is Prohibited. When the student describes using AI during the test or to do the graded work, and the level or comment forbids that, choose "not_allowed".`;
 
 // Bump when SYSTEM_PROMPT or the model changes, so saved answers are made again instead of reused.
-export const COMPASS_PROMPT_VERSION = '4';
+export const COMPASS_PROMPT_VERSION = '5';
 
 let client: Anthropic | null = null;
 
@@ -56,6 +58,8 @@ export function buildSourceText(parts: {
   assignmentTitle: string;
   overallPolicy: string;
   syllabusClause?: string;
+  /** The instructor's AI level for the assignment, e.g. "Prohibited". */
+  aiLevel?: string;
   instructorComment: string;
 }): string {
   return [
@@ -63,7 +67,8 @@ export function buildSourceText(parts: {
     `Assignment: ${parts.assignmentTitle}`,
     `Course AI policy: ${parts.overallPolicy}`,
     parts.syllabusClause ? `Assignment syllabus clause: ${parts.syllabusClause}` : null,
-    `Instructor's rules for this assignment: ${parts.instructorComment}`,
+    parts.aiLevel ? `Instructor's AI level for this assignment: ${parts.aiLevel}` : null,
+    parts.instructorComment ? `Instructor's comment for this assignment: ${parts.instructorComment}` : null,
   ]
     .filter(Boolean)
     .join('\n');

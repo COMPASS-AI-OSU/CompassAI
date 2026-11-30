@@ -62,10 +62,10 @@ export async function POST(request: Request) {
     assignmentTitle: assignment.title,
     overallPolicy: course.overallPolicy === NO_COURSE_POLICY ? "" : course.overallPolicy,
     syllabusClause: assignment.syllabusClause,
-    // The instructor's AI level for this assignment is part of their rules.
-    instructorComment: [`AI level: ${assignment.aiStatusLabel}.`, assignment.instructorComment]
-      .filter(Boolean)
-      .join(" "),
+    // Level and comment stay on separate lines: a comment can permit a narrower use (e.g. studying)
+    // that a "Prohibited" level doesn't, and merging them made Compass read the level as covering it.
+    aiLevel: assignment.aiStatusLabel,
+    instructorComment: assignment.instructorComment,
   });
   // A new syllabus text, prompt or model means a new answer; anything else reuses the saved one.
   const sourceHash = createHash("sha256")
