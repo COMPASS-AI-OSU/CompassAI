@@ -2,7 +2,7 @@ import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { AlertCircle, BookOpen, CheckCircle2, ChevronRight, FileUp, PlusCircle, Wand2 } from 'lucide-react';
+import { AlertCircle, BookOpen, CheckCircle2, ChevronRight, FileUp, PlusCircle, SlidersHorizontal, Wand2 } from 'lucide-react';
 import { getCurrentUser } from '@/lib/auth';
 import { createClient } from '@/lib/supabase/server';
 import {
@@ -15,17 +15,37 @@ import {
 
 export const metadata: Metadata = { title: 'Instructor dashboard · CompassAI' };
 
-export default function InstructorPage() {
+/** The two jobs on the dashboard. "ideas" is the default. */
+type View = 'ideas' | 'rules';
+
+const VIEWS: { id: View; label: string; hint: string; icon: typeof Wand2 }[] = [
+  {
+    id: 'ideas',
+    label: 'Generate AI ideas for your courses',
+    hint: 'Pick a course to get ideas for using AI in each assignment.',
+    icon: Wand2,
+  },
+  {
+    id: 'rules',
+    label: 'Set AI parameters for your courses',
+    hint: 'Pick a course to set its AI rules, assignments and syllabus.',
+    icon: SlidersHorizontal,
+  },
+];
+
+export default function InstructorPage(props: PageProps<'/instructor'>) {
   return (
     <div className="min-h-screen bg-neutral-100 text-neutral-900 font-sans antialiased">
       <Suspense fallback={<PageLoading label="Loading your dashboard…" />}>
-        <InstructorContent />
+        <InstructorContent {...props} />
       </Suspense>
     </div>
   );
 }
 
-async function InstructorContent() {
+async function InstructorContent({ searchParams }: PageProps<'/instructor'>) {
+  const view: View = (await searchParams).view === 'rules' ? 'rules' : 'ideas';
+  const current = VIEWS.find((v) => v.id === view)!;
   const user = await getCurrentUser();
   if (!user) redirect('/sign-in?next=/instructor');
   if (user.role !== 'instructor') return <NotAllowed email={user.email} reason="student" />;
@@ -34,7 +54,7 @@ async function InstructorContent() {
   const supabase = await createClient();
   const { data: courses, error } = await supabase
     .from('courses')
-    .select('id, code, name, term, status, created_at, assignments(status)')
+    .select('id, code, name, term, status, created_at, assignments(status), course_ai_ideas(generated_at)')
     .eq('owner_id', user.id)
     .order('created_at', { ascending: false });
 
@@ -58,6 +78,30 @@ async function InstructorContent() {
             </Link>
           </div>
         </div>
+
+        <nav aria-label="What do you want to do?" className="space-y-2">
+          <div className="grid sm:grid-cols-2 gap-2 p-1.5 bg-white border border-neutral-300 rounded-2xl">
+            {VIEWS.map((v) => {
+              const active = v.id === view;
+              const Icon = v.icon;
+              return (
+                <Link
+                  key={v.id}
+                  href={v.id === 'ideas' ? '/instructor' : '/instructor?view=rules'}
+                  aria-current={active ? 'page' : undefined}
+                  scroll={false}
+                  className={`flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-bold text-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#BA0C2F] ${
+                    active ? 'bg-[#BA0C2F] text-white' : 'text-neutral-800 hover:bg-neutral-100'
+                  }`}
+                >
+                  <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  {v.label}
+                </Link>
+              );
+            })}
+          </div>
+          <p className="text-sm text-neutral-700 px-1">{current.hint}</p>
+        </nav>
 
         {error ? (
           <div role="alert" className="bg-white border-l-4 border-[#BA0C2F] rounded-xl p-4 text-sm text-neutral-900 flex gap-2">
@@ -86,10 +130,14 @@ async function InstructorContent() {
               const total = c.assignments?.length ?? 0;
               const confirmed = c.assignments?.filter((a) => a.status === 'confirmed').length ?? 0;
               const allDone = total > 0 && confirmed === total;
+              const saved = Array.isArray(c.course_ai_ideas) ? c.course_ai_ideas[0] : c.course_ai_ideas;
+              // In the ideas view a course with no assignments goes to its course page, since there's nothing to suggest yet.
+              const href =
+                view === 'ideas' && total > 0 ? `/instructor/courses/${c.id}/ideas` : `/instructor/courses/${c.id}`;
               return (
                 <li key={c.id}>
                   <Link
-                    href={`/instructor/courses/${c.id}`}
+                    href={href}
                     className="flex items-center justify-between gap-4 bg-white border border-neutral-300 hover:border-[#BA0C2F] rounded-2xl p-5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#BA0C2F]"
                   >
                     <div className="min-w-0">
@@ -103,26 +151,38 @@ async function InstructorContent() {
                         {c.name ?? 'Course name needed'} · {c.term ?? 'Term needed'}
                       </div>
                       <div className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-neutral-800">
-                        {allDone ? (
-                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700" aria-hidden="true" />
+                        {view === 'ideas' ? (
+                          total === 0 ? (
+                            <>
+                              <AlertCircle className="w-3.5 h-3.5 text-amber-700" aria-hidden="true" />
+                              Add assignments first
+                            </>
+                          ) : saved?.generated_at ? (
+                            <>
+                              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700" aria-hidden="true" />
+                              Ideas made{' '}
+                              {new Date(saved.generated_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                            </>
+                          ) : (
+                            <>
+                              <Wand2 className="w-3.5 h-3.5 text-[#BA0C2F]" aria-hidden="true" />
+                              No ideas yet
+                            </>
+                          )
                         ) : (
-                          <AlertCircle className="w-3.5 h-3.5 text-amber-700" aria-hidden="true" />
+                          <>
+                            {allDone ? (
+                              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700" aria-hidden="true" />
+                            ) : (
+                              <AlertCircle className="w-3.5 h-3.5 text-amber-700" aria-hidden="true" />
+                            )}
+                            {total === 0 ? 'No assignments yet' : `${confirmed} of ${total} assignments confirmed`}
+                          </>
                         )}
-                        {total === 0 ? 'No assignments yet' : `${confirmed} of ${total} assignments confirmed`}
                       </div>
                     </div>
                     <ChevronRight className="w-5 h-5 text-neutral-500 shrink-0" aria-hidden="true" />
                   </Link>
-                  {total > 0 && (
-                    // AI ideas for this course's assignments (docs/ai-ideas.md).
-                    <Link
-                      href={`/instructor/courses/${c.id}/ideas`}
-                      className="mt-2 ml-5 inline-flex items-center gap-1.5 text-sm font-bold text-[#BA0C2F] underline-offset-4 hover:underline rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#BA0C2F]"
-                    >
-                      <Wand2 className="w-4 h-4" aria-hidden="true" />
-                      Get AI ideas for {c.code ?? 'this course'}
-                    </Link>
-                  )}
                 </li>
               );
             })}
