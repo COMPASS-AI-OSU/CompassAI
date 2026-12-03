@@ -77,7 +77,7 @@ export function SyllabusSections({ ideas, courseCode, courseName }: { ideas: Cou
   };
 
   return (
-    <section aria-labelledby="syllabus-sections-heading" className="bg-white border border-neutral-300 rounded-2xl p-5 sm:p-6 space-y-5">
+    <section id="syllabus" tabIndex={-1} aria-labelledby="syllabus-sections-heading" className="scroll-mt-20 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#BA0C2F] bg-white border border-neutral-300 rounded-2xl p-5 sm:p-6 space-y-5">
       <div className="space-y-1">
         <h2 id="syllabus-sections-heading" className="text-2xl font-semibold font-serif text-neutral-950">
           Updated syllabus sections

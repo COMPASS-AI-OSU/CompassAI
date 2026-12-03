@@ -1,12 +1,13 @@
 'use client';
 
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { AlertCircle, Loader2, RefreshCw, Wand2 } from 'lucide-react';
 import { FormAlert } from '@/components/auth/fields';
 import { WaveUnderline } from '@/components/Wave';
 import type { CourseIdeas } from '@/lib/ai-ideas-types';
 import type { CallIdeas } from './bits';
 import { IdeaCard } from './IdeaCard';
+import { AssignmentIndex, JumpNav } from './JumpNav';
 import { NewAssignmentCard } from './NewAssignmentCard';
 import { SyllabusSections } from './SyllabusSections';
 
@@ -57,8 +58,22 @@ export function IdeasWorkspace({ courseId, courseCode, courseName, published, ha
     } else setError(result.error ?? 'Something went wrong. Try again.');
   };
 
+  const hasNew = Boolean(ideas?.new_assignment);
+  // Kept stable so the jump bar's highlighting isn't reset on every render.
+  const sections = useMemo(
+    () => [
+      { id: 'how', label: 'How this works' },
+      { id: 'assignments', label: 'Each assignment' },
+      ...(hasNew ? [{ id: 'new-assignment', label: 'New AI assignment' }] : []),
+      { id: 'syllabus', label: 'Syllabus wording' },
+    ],
+    [hasNew]
+  );
+
   return (
     <div className="space-y-8">
+      {ideas && <JumpNav sections={sections} />}
+
       <Intro hasSyllabus={hasSyllabus} />
 
       {assignmentCount === 0 ? (
@@ -95,7 +110,7 @@ export function IdeasWorkspace({ courseId, courseCode, courseName, published, ha
             </p>
           )}
 
-          <section aria-labelledby="per-assignment-heading" className="space-y-4">
+          <section id="assignments" tabIndex={-1} aria-labelledby="per-assignment-heading" className="space-y-4 scroll-mt-20 focus:outline-none">
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
                 <h2 id="per-assignment-heading" className="text-2xl font-semibold font-serif text-neutral-950">
@@ -118,6 +133,7 @@ export function IdeasWorkspace({ courseId, courseCode, courseName, published, ha
               </button>
             </div>
             {error && <FormAlert tone="error">{error}</FormAlert>}
+            <AssignmentIndex ideas={ideas.assignments} />
             {ideas.assignments.map((idea, i) => (
               <IdeaCard
                 key={`${idea.assignment_id}-${round}`}
@@ -155,7 +171,7 @@ function Intro({ hasSyllabus }: { hasSyllabus: boolean }) {
     { title: 'You decide what students see', body: 'Copy new descriptions and syllabus wording, or use a rule in CompassAI. Students only see rules you confirm.' },
   ];
   return (
-    <section aria-labelledby="how-heading" className="space-y-4">
+    <section id="how" tabIndex={-1} aria-labelledby="how-heading" className="space-y-4 scroll-mt-20 focus:outline-none">
       <h2 id="how-heading" className="text-2xl font-semibold font-serif text-neutral-950">
         How this works
       </h2>
