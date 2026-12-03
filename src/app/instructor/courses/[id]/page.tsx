@@ -13,6 +13,7 @@ import { FormAlert } from '@/components/auth/fields';
 import { PublishPanel } from '@/components/instructor/PublishPanel';
 import { CourseCodePanel } from '@/components/instructor/CourseCodePanel';
 import { SyllabusUpload } from '@/components/instructor/SyllabusUpload';
+import { DeleteCoursePanel } from '@/components/instructor/DeleteCoursePanel';
 import { checkPublishable } from '@/lib/publish';
 
 export const metadata: Metadata = { title: 'Review course · CompassAI' };
@@ -196,6 +197,13 @@ async function CourseReview({ params, searchParams }: PageProps<'/instructor/cou
         </section>
 
         <AddAssignmentForm courseId={course.id} />
+
+        <DeleteCoursePanel
+          courseId={course.id}
+          code={course.code}
+          published={course.status === 'published'}
+          assignmentCount={rows.length}
+        />
       </main>
     </>
   );

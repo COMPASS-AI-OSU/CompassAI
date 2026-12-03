@@ -1,10 +1,12 @@
 'use server';
 
 import { refresh } from 'next/cache';
+import { redirect } from 'next/navigation';
 import { getCurrentUser } from '@/lib/auth';
 import { createClient } from '@/lib/supabase/server';
 import { AI_LEVELS, type AiLevel } from '@/lib/ai-levels';
 import { checkPublishable } from '@/lib/publish';
+import { deleteConfirmWord } from '@/lib/course-delete';
 
 export interface ActionState {
   error?: string;
@@ -270,4 +272,42 @@ export async function removeCourseCode(courseId: string): Promise<ActionState> {
 
   refresh();
   return { saved: 'Code removed. Students who already added the course keep it.' };
+}
+
+// ---------- delete a course ----------
+
+/**
+ * Permanently deletes one of the instructor's own courses (roles table: edit, own only).
+ * The database removes its assignments, course code, students' saved copies and AI ideas with it
+ * (on delete cascade), and we remove the syllabus PDF from storage.
+ */
+export async function deleteCourse(courseId: string, _prev: ActionState | undefined, formData: FormData): Promise<ActionState> {
+  const auth = await requireInstructor();
+  if ('error' in auth) return { error: auth.error };
+
+  const supabase = await createClient();
+  const { data: course } = await supabase
+    .from('courses')
+    .select('id, owner_id, code, syllabus_path')
+    .eq('id', courseId)
+    .maybeSingle();
+  if (!course || course.owner_id !== auth.user.id) return { error: NOT_YOURS };
+
+  // Checked again here, so a stray click or a crafted request can't delete a course.
+  const expected = deleteConfirmWord(course.code);
+  if (text(formData, 'confirm').toLowerCase() !== expected.toLowerCase()) {
+    return { fieldErrors: { confirm: `Type ${expected} exactly to delete this course.` } };
+  }
+
+  const { data, error } = await supabase.from('courses').delete().eq('id', courseId).select('id');
+  if (error) return { error: 'We couldn’t delete this course. Try again.' };
+  if (!data?.length) return { error: NOT_YOURS };
+
+  // The course is gone either way; a leftover PDF is only visible to its owner.
+  if (course.syllabus_path?.startsWith(`${auth.user.id}/`)) {
+    const { error: storageError } = await supabase.storage.from('syllabi').remove([course.syllabus_path]);
+    if (storageError) console.error('Deleted course but not its syllabus PDF:', storageError.message);
+  }
+
+  redirect('/instructor?deleted=1');
 }
