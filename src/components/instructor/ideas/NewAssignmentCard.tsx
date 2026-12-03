@@ -50,7 +50,7 @@ export function NewAssignmentCard({
     });
 
   return (
-    <article aria-labelledby="new-idea-heading" className="bg-white border-2 border-[#BA0C2F]/40 rounded-2xl p-5 sm:p-6 space-y-4">
+    <article id="new-assignment" tabIndex={-1} aria-labelledby="new-idea-heading" className="scroll-mt-20 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#BA0C2F] bg-white border-2 border-[#BA0C2F]/40 rounded-2xl p-5 sm:p-6 space-y-4">
       <div className="space-y-1">
         <p className="font-hand text-xl text-[#BA0C2F] -rotate-1 origin-left">a new assignment to try</p>
         <h3 id="new-idea-heading" className="text-xl font-semibold font-serif text-neutral-950">

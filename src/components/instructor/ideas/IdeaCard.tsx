@@ -29,7 +29,8 @@ export function IdeaCard({
   const [message, setMessage] = useState<{ tone: 'error' | 'success'; text: string } | null>(null);
   const [appliedAt, setAppliedAt] = useState(idea.applied_at);
   const free = idea.verdict === 'keep_ai_free';
-  const headingId = `idea-${idea.assignment_id}`;
+  const cardId = `idea-${idea.assignment_id}`;
+  const headingId = `${cardId}-title`;
 
   const regenerate = async (tweaks: IdeaTweaks) => {
     setRegenerating(true);
@@ -54,7 +55,7 @@ export function IdeaCard({
     });
 
   return (
-    <article aria-labelledby={headingId} className="bg-white border border-neutral-300 rounded-2xl p-5 sm:p-6 space-y-4">
+    <article id={cardId} tabIndex={-1} aria-labelledby={headingId} className="scroll-mt-20 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#BA0C2F] bg-white border border-neutral-300 rounded-2xl p-5 sm:p-6 space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <h3 id={headingId} className="text-lg font-semibold font-serif text-neutral-950">
           <span className="text-neutral-500 font-mono text-sm mr-1.5">#{index + 1}</span>

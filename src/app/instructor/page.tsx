@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { AlertCircle, BookOpen, CheckCircle2, ChevronRight, FileUp, PlusCircle, SlidersHorizontal, Wand2 } from 'lucide-react';
 import { getCurrentUser } from '@/lib/auth';
+import { FormAlert } from '@/components/auth/fields';
 import { createClient } from '@/lib/supabase/server';
 import {
   InstructorHeader,
@@ -44,7 +45,10 @@ export default function InstructorPage(props: PageProps<'/instructor'>) {
 }
 
 async function InstructorContent({ searchParams }: PageProps<'/instructor'>) {
-  const view: View = (await searchParams).view === 'rules' ? 'rules' : 'ideas';
+  const query = await searchParams;
+  const view: View = query.view === 'rules' ? 'rules' : 'ideas';
+  // Set by deleteCourse after it redirects here.
+  const deleted = query.deleted === '1';
   const current = VIEWS.find((v) => v.id === view)!;
   const user = await getCurrentUser();
   if (!user) redirect('/sign-in?next=/instructor');
@@ -78,6 +82,8 @@ async function InstructorContent({ searchParams }: PageProps<'/instructor'>) {
             </Link>
           </div>
         </div>
+
+        {deleted && <FormAlert tone="success">Your course was deleted.</FormAlert>}
 
         <nav aria-label="What do you want to do?" className="space-y-2">
           <div className="grid sm:grid-cols-2 gap-2 p-1.5 bg-white border border-neutral-300 rounded-2xl">
