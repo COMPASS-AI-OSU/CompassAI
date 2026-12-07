@@ -3,10 +3,22 @@ import React from 'react';
 /** The hand-drawn wave from the Notebook look: slightly uneven on purpose, like a pen stroke. */
 const UNDERLINE = 'M2 7 Q 14 1.5 27 5.5 T 52 6 T 77 5 T 100 5.5 T 124 5 T 148 6.5 T 172 5 T 198 4.5';
 
-/** Underlines a word or short phrase with a scarlet wave. */
-export function WaveUnderline({ children, className = '' }: { children: React.ReactNode; className?: string }) {
+/**
+ * Underlines a word or short phrase with a scarlet wave. With `animated`, the wave draws itself in
+ * like a pen stroke when the page loads, and again when the pointer is over an ancestor with the
+ * `wave-replay` class (globals.css). People who ask for less motion see it already drawn.
+ */
+export function WaveUnderline({
+  children,
+  className = '',
+  animated = false,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  animated?: boolean;
+}) {
   return (
-    <span className={`wave-under ${className}`}>
+    <span className={`wave-under ${animated ? 'wave-draw' : ''} ${className}`}>
       {children}
       <svg viewBox="0 0 200 10" preserveAspectRatio="none" aria-hidden="true">
         <path d={UNDERLINE} stroke="#BA0C2F" strokeWidth="3" fill="none" strokeLinecap="round" vectorEffect="non-scaling-stroke" />

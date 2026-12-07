@@ -3,15 +3,17 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import {
   ArrowRight,
+  Ban,
+  Brain,
   CheckCircle2,
   Circle,
+  ClipboardCheck,
   EyeOff,
   FileUp,
   Lightbulb,
   ListChecks,
   Lock,
   MessageSquareText,
-  PencilLine,
   Sparkle,
   Wand2,
 } from 'lucide-react';
@@ -43,115 +45,137 @@ const quiet =
 export default function ProfessorsPage() {
   return (
     <div className="paper min-h-screen bg-neutral-100 text-neutral-900 flex flex-col font-sans antialiased">
-      <header className="w-full max-w-5xl mx-auto px-4 sm:px-6 pt-5 sm:pt-8 flex items-center justify-between gap-4">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BA0C2F] focus-visible:ring-offset-4"
-        >
-          <CompassMark className="w-10 h-10 sm:w-12 sm:h-12" />
-          <span className="flex items-end gap-1.5">
-            <span className="text-2xl sm:text-3xl font-semibold font-serif tracking-tight text-neutral-950">Compass</span>
-            <span className="text-xs font-extrabold text-[#BA0C2F] mb-1">AI</span>
-          </span>
-        </Link>
-        <div className="flex items-center gap-3">
-          <Link href="/sign-in" className={quiet}>
-            Sign in
+      {/* A lightly shaded bar that stays at the top while scrolling. */}
+      <header className="sticky top-0 z-30 w-full bg-neutral-50/85 backdrop-blur-md border-b border-neutral-300 shadow-[0_2px_12px_-6px_rgba(19,28,51,0.25)]">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2.5 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BA0C2F] focus-visible:ring-offset-4"
+          >
+            <CompassMark className="w-9 h-9" />
+            <span className="flex items-end gap-1.5">
+              <span className="text-2xl font-semibold font-serif tracking-tight text-neutral-950">Compass</span>
+              <span className="text-xs font-extrabold text-[#BA0C2F] mb-1">AI</span>
+            </span>
+            <span className="hidden sm:inline font-hand text-lg text-[#BA0C2F] -rotate-2 ml-1">for instructors</span>
           </Link>
-          <ThemeToggle />
+          <nav aria-label="Instructor page" className="flex items-center gap-3 sm:gap-4">
+            <a href="#ideas-heading" className={`hidden md:inline ${quiet}`}>
+              AI ideas
+            </a>
+            <a href="#protect-heading" className={`hidden md:inline ${quiet}`}>
+              Protections
+            </a>
+            <Link href="/sign-in" className={quiet}>
+              Sign in
+            </Link>
+            <ThemeToggle />
+          </nav>
         </div>
       </header>
 
       <main className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6">
-        {/* Hero */}
-        <section aria-labelledby="prof-headline" className="pt-8 sm:pt-16 pb-10 sm:pb-14 grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-12 items-center">
-          <div>
+        {/* Hero: AI ideas first */}
+        <section aria-labelledby="prof-headline" className="pt-8 sm:pt-14 pb-10 sm:pb-14 grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-12 items-center">
+          <div className="wave-replay">
             <p className="font-hand text-2xl text-[#BA0C2F] -rotate-2 origin-left">for Ohio State instructors</p>
             <h1 id="prof-headline" className="mt-1 text-4xl sm:text-6xl font-semibold font-serif tracking-tight text-neutral-950 leading-[1.08]">
-              Set your AI rules once. Students get them <WaveUnderline>right.</WaveUnderline>
+              Bring AI into your course the <WaveUnderline animated>right</WaveUnderline> way.
             </h1>
             <p className="mt-6 text-base sm:text-lg text-neutral-700 max-w-xl leading-relaxed">
-              Upload your syllabus and CompassAI lists every assignment with its AI rule. You check each one, then
-              students can look it up or ask, and the answer quotes your own words.
+              CompassAI reads your syllabus and suggests, assignment by assignment, where AI can make students think
+              harder and where it should stay out. Then it tells students your rules, in your own words.
             </p>
             <Suspense fallback={<HeroActions signedIn={null} />}>
               <HeroActionsForUser />
             </Suspense>
           </div>
 
-          <CourseReviewMock />
+          <IdeaMock />
         </section>
 
         <WaveDivider className="mb-10 sm:mb-14" />
 
-        {/* How it works */}
-        <section aria-labelledby="how-heading" className="pb-12 sm:pb-16">
-          <h2 id="how-heading" className="text-3xl font-semibold font-serif tracking-tight text-neutral-950">
-            Ready in three steps
-          </h2>
-          <p className="mt-2 text-neutral-700 max-w-2xl">No setup, no Canvas changes. If you have a syllabus PDF, you’re ready.</p>
-          <ol className="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <Step icon={FileUp} n={1} title="Upload your syllabus">
-              CompassAI reads the PDF and fills in your course and every assignment, with the AI rule it found and the
-              syllabus line it came from.
-            </Step>
-            <Step icon={ListChecks} n={2} title="Check each rule">
-              Fix anything it got wrong, add a note for students, and confirm. It flags what it wasn’t sure about.
-            </Step>
-            <Step icon={CheckCircle2} n={3} title="Publish">
-              Students search for your course and see each assignment’s rule. Give them a course code to add it in one
-              step.
-            </Step>
-          </ol>
+        {/* 1. AI ideas */}
+        <section aria-labelledby="ideas-heading" className="scroll-mt-24 pb-12 sm:pb-16">
+          <div className="bg-white border border-neutral-300 rounded-3xl p-5 sm:p-8 grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+            <div>
+              <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-[#BA0C2F]">
+                <Wand2 className="w-4 h-4" aria-hidden="true" /> AI ideas
+              </p>
+              <h2 id="ideas-heading" className="scroll-mt-28 mt-2 text-3xl font-semibold font-serif tracking-tight text-neutral-950">
+                An idea for every assignment, explained step by step
+              </h2>
+              <p className="mt-3 text-neutral-700">
+                Not sure how AI fits your course? You don’t need a tech background. Each idea says what the student does,
+                what the AI does, and the thinking that stays theirs.
+              </p>
+              <ul className="mt-4 space-y-2 text-sm text-neutral-800">
+                <Tick>Add AI or keep it AI-free: a clear call for each assignment, with the reason.</Tick>
+                <Tick>Ask for more or less AI, or a different focus, and get a new idea in seconds.</Tick>
+                <Tick>A rewritten assignment description for students, ready to copy.</Tick>
+                <Tick>One brand-new assignment built around AI, which you can add to your course.</Tick>
+                <Tick>Updated AI wording for your syllabus, to copy or download as a Word file.</Tick>
+              </ul>
+            </div>
+            <IdeasOverviewMock />
+          </div>
         </section>
 
-        {/* You stay in control */}
-        <section aria-labelledby="control-heading" className="pb-12 sm:pb-16 grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
-          <div>
-            <p className="font-hand text-xl text-[#BA0C2F] -rotate-1 origin-left">your course, your call</p>
-            <h2 id="control-heading" className="text-3xl font-semibold font-serif tracking-tight text-neutral-950">
-              You stay in control
-            </h2>
-            <p className="mt-2 text-neutral-700">
-              CompassAI suggests. You decide. Nothing reaches students until you say so.
-            </p>
-          </div>
-          <ul className="grid grid-cols-1 gap-3">
-            <Point icon={EyeOff} title="Students only see rules you’ve confirmed">
-              Your course stays a draft, visible only to you, until every assignment is checked and you publish.
+        {/* 2. Protections against misuse */}
+        <section aria-labelledby="protect-heading" className="scroll-mt-24 pb-12 sm:pb-16">
+          <p className="font-hand text-xl text-[#BA0C2F] -rotate-1 origin-left">built to prevent shortcuts</p>
+          <h2 id="protect-heading" className="scroll-mt-28 text-3xl font-semibold font-serif tracking-tight text-neutral-950">
+            Protections against misuse
+          </h2>
+          <p className="mt-2 text-neutral-700 max-w-2xl">
+            AI should help students learn, not do the work for them. CompassAI is built around that, and you decide
+            everything students see.
+          </p>
+          <ul className="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <Point icon={Brain} title="AI has to make students think">
+              Every AI step comes with something to judge, compare, defend or revise. Ideas never say “have AI write it.”
             </Point>
-            <Point icon={PencilLine} title="Change anything, any time">
-              Edit a rule mid-semester and students see the new one right away. Unpublish to hide the course again.
+            <Point icon={Ban} title="Exams stay AI-free">
+              Exams, quizzes, midterms and tests are always kept AI-free, whatever the suggestion says.
             </Point>
-            <Point icon={Lock} title="Only you can edit your course">
-              Other instructors and students can’t change it. Delete it whenever you want.
+            <Point icon={ClipboardCheck} title="Students show their AI use">
+              Each idea says how students disclose what they used AI for, and students can copy a disclosure for Canvas.
+            </Point>
+            <Point icon={EyeOff} title="Nothing goes live until you confirm">
+              Suggestions and new rules stay hidden from students until you check and confirm each one.
+            </Point>
+            <Point icon={MessageSquareText} title="Compass doesn’t do the work">
+              When students ask, Compass only explains your rules and quotes your syllabus. It doesn’t do assignments.
+            </Point>
+            <Point icon={Lock} title="Only you can change your course">
+              Other instructors and students can’t edit it. Edit, unpublish or delete it whenever you want.
             </Point>
           </ul>
         </section>
 
-        {/* AI ideas */}
-        <section aria-labelledby="ideas-heading" className="pb-12 sm:pb-16">
-          <div className="bg-white border border-neutral-300 rounded-3xl p-5 sm:p-8 grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
-            <div>
-              <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-[#BA0C2F]">
-                <Wand2 className="w-4 h-4" aria-hidden="true" /> New: AI ideas
-              </p>
-              <h2 id="ideas-heading" className="mt-2 text-3xl font-semibold font-serif tracking-tight text-neutral-950">
-                Not sure how AI fits your course? Get ideas.
-              </h2>
-              <p className="mt-3 text-neutral-700">
-                CompassAI reads your syllabus and suggests, for each assignment, whether to add AI or keep it AI-free, in
-                plain steps, no tech background needed.
-              </p>
-              <ul className="mt-4 space-y-2 text-sm text-neutral-800">
-                <Tick>Every idea gives students something to judge, compare or defend, so AI makes them think harder.</Tick>
-                <Tick>Exams and quizzes always stay AI-free.</Tick>
-                <Tick>Ask for more or less AI, or a different focus, and get a new idea.</Tick>
-                <Tick>Get a new assignment description, one new AI-based assignment, and syllabus wording to copy or download.</Tick>
-              </ul>
-            </div>
-            <IdeaMock />
+        {/* 3. Setting up */}
+        <section aria-labelledby="how-heading" className="pb-12 sm:pb-16 grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
+          <div>
+            <h2 id="how-heading" className="text-3xl font-semibold font-serif tracking-tight text-neutral-950">
+              Ready in three steps
+            </h2>
+            <p className="mt-2 text-neutral-700">No setup, no Canvas changes. If you have a syllabus PDF, you’re ready.</p>
+            <ol className="mt-5 grid grid-cols-1 gap-3">
+              <Step icon={FileUp} n={1} title="Upload your syllabus">
+                CompassAI fills in your course and every assignment, with the AI rule it found and the syllabus line it
+                came from.
+              </Step>
+              <Step icon={ListChecks} n={2} title="Check each rule">
+                Fix anything it got wrong, add a note for students, and confirm.
+              </Step>
+              <Step icon={CheckCircle2} n={3} title="Publish">
+                Students find your course and see each assignment’s rule. Share a course code so they can add it in one
+                step.
+              </Step>
+            </ol>
           </div>
+          <CourseReviewMock />
         </section>
 
         {/* What students see */}
@@ -185,15 +209,16 @@ export default function ProfessorsPage() {
               Anyone with an @osu.edu email and the instructor code from the CompassAI team. Students sign up without a
               code.
             </Faq>
+            <Faq q="Do I have to use AI in my course?">
+              No. Ideas are only suggestions, and “keep it AI-free” is a real answer. You can set every assignment to
+              Prohibited.
+            </Faq>
             <Faq q="What if it reads my syllabus wrong?">
               You check every assignment before publishing, and the syllabus line it used is right there to compare.
               Anything you don’t confirm stays hidden.
             </Faq>
-            <Faq q="Can students see my drafts?">
+            <Faq q="Can students see my drafts or AI ideas?">
               No. Drafts, unconfirmed assignments and AI ideas are only visible to you.
-            </Faq>
-            <Faq q="Does Compass give students answers to the work?">
-              No. It only tells them what your rules allow, using your syllabus. It doesn’t do assignments.
             </Faq>
           </div>
         </section>
@@ -202,9 +227,11 @@ export default function ProfessorsPage() {
         <section aria-labelledby="cta-heading" className="pb-14 sm:pb-20">
           <div className="theme-keep bg-[#BA0C2F] text-white rounded-3xl p-6 sm:p-10 text-center space-y-4 -rotate-[0.3deg]">
             <h2 id="cta-heading" className="text-3xl sm:text-4xl font-semibold font-serif tracking-tight">
-              Bring your syllabus. We’ll do the rest.
+              Bring your syllabus. We’ll bring the ideas.
             </h2>
-            <p className="text-white/90 max-w-xl mx-auto">It takes a few minutes to set up a course, and students can start using it as soon as you publish.</p>
+            <p className="text-white/90 max-w-xl mx-auto">
+              Set up a course in a few minutes, get AI ideas for every assignment, and publish when you’re ready.
+            </p>
             <Suspense fallback={<ClosingAction signedIn={null} />}>
               <ClosingActionForUser />
             </Suspense>
@@ -437,6 +464,58 @@ function IdeaMock() {
       </div>
       <figcaption className="mt-2 text-center">
         <ExampleTag>example idea</ExampleTag>
+      </figcaption>
+    </figure>
+  );
+}
+
+const EXAMPLE_VERDICTS: { title: string; add: boolean }[] = [
+  { title: 'Reading response 1', add: true },
+  { title: 'Case analysis', add: true },
+  { title: 'Midterm exam', add: false },
+  { title: 'Weekly quiz', add: false },
+  { title: 'Final project', add: true },
+];
+
+function IdeasOverviewMock() {
+  return (
+    <figure className="m-0 rotate-[0.6deg]">
+      <div className="bg-neutral-50 border border-neutral-300 rounded-2xl p-4 sm:p-5 space-y-3" aria-hidden="true">
+        <p className="text-sm text-neutral-700">
+          <strong className="text-neutral-950">3</strong> with AI ideas · <strong className="text-neutral-950">2</strong> kept
+          AI-free
+        </p>
+        <ol className="space-y-2">
+          {EXAMPLE_VERDICTS.map((v, i) => (
+            <li key={v.title} className="flex items-center gap-2 bg-white border border-neutral-300 rounded-xl px-3 py-2 text-sm">
+              <span className="text-neutral-500 font-mono text-xs w-6 shrink-0">#{i + 1}</span>
+              <span className="flex-1 min-w-0 truncate font-semibold text-neutral-900">{v.title}</span>
+              <span
+                className={`inline-flex items-center gap-1 shrink-0 text-xs font-bold px-2 py-0.5 rounded-md border ${
+                  v.add ? 'bg-emerald-50 border-emerald-700 text-emerald-900' : 'bg-neutral-100 border-neutral-500 text-neutral-800'
+                }`}
+              >
+                {v.add ? <Sparkle className="w-3 h-3" /> : <Ban className="w-3 h-3" />}
+                {v.add ? 'Add AI' : 'AI-free'}
+              </span>
+            </li>
+          ))}
+        </ol>
+        <div className="flex flex-wrap gap-2">
+          {['A little AI', 'Some', 'A lot'].map((t, i) => (
+            <span
+              key={t}
+              className={`text-xs font-bold px-2.5 py-1 rounded-lg border ${
+                i === 0 ? 'bg-[#BA0C2F] border-[#BA0C2F] text-white' : 'bg-white border-neutral-300 text-neutral-700'
+              }`}
+            >
+              {t}
+            </span>
+          ))}
+        </div>
+      </div>
+      <figcaption className="mt-2 text-center">
+        <ExampleTag>example: ideas for a whole course</ExampleTag>
       </figcaption>
     </figure>
   );
