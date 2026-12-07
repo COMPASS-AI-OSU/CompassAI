@@ -19,9 +19,10 @@ export function CredentialsForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
     isSignUp ? signUp : signIn,
     undefined
   );
-  const [instructor, setInstructor] = useState(false);
-
   const searchParams = useSearchParams();
+  // /sign-up?role=instructor (from the /professors page) starts with the instructor toggle on.
+  const [instructor, setInstructor] = useState(isSignUp && searchParams.get('role') === 'instructor');
+
   const next = searchParams.get('next') ?? '';
   const linkProblem = searchParams.get('error') === 'link';
   const signedOut = searchParams.get('signed-out') === '1';
