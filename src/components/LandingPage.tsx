@@ -27,7 +27,13 @@ export function LandingPage({ variant = 'a' }: { variant?: HeadlineVariant }) {
             <span className="text-xs font-extrabold text-[#BA0C2F] mb-1">AI</span>
           </span>
         </Link>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 sm:gap-4">
+          <Link
+            href="/professors"
+            className="hidden sm:inline text-sm font-semibold text-neutral-800 underline-offset-4 hover:underline rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#BA0C2F]"
+          >
+            For instructors
+          </Link>
           <Link
             href="/sign-in"
             className="text-sm font-semibold text-neutral-800 underline-offset-4 hover:underline rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#BA0C2F]"
@@ -128,6 +134,12 @@ export function LandingPage({ variant = 'a' }: { variant?: HeadlineVariant }) {
               <p className="mt-1 text-sm text-neutral-700">
                 Upload your syllabus, confirm each assignment’s AI rule, and publish. Students only see rules you’ve confirmed.
               </p>
+              <Link
+                href="/professors"
+                className="mt-3 inline-flex items-center gap-1.5 text-sm font-bold text-[#BA0C2F] underline-offset-4 hover:underline rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#BA0C2F]"
+              >
+                See how it works for instructors <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </Link>
             </div>
           </div>
         </section>
