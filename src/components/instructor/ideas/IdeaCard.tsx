@@ -1,33 +1,25 @@
 'use client';
 
-import React, { useState, useTransition } from 'react';
-import Link from 'next/link';
-import { Ban, CheckCircle2, Lightbulb, Loader2, Sparkle } from 'lucide-react';
-import { applyIdeaRule } from '@/app/instructor/courses/ideas-actions';
+import React, { useState } from 'react';
+import { Ban, Lightbulb, Sparkle } from 'lucide-react';
 import { FormAlert } from '@/components/auth/fields';
 import type { AssignmentIdea, CourseIdeas, IdeaTweaks } from '@/lib/ai-ideas-types';
-import { CopyButton, LevelChip, StepsList, type CallIdeas } from './bits';
+import { CopyButton, StepsList, type CallIdeas } from './bits';
 import { TweakPanel } from './TweakPanel';
 
 export function IdeaCard({
   idea,
   index,
-  courseId,
-  published,
   callIdeas,
   onIdeas,
 }: {
   idea: AssignmentIdea;
   index: number;
-  courseId: string;
-  published: boolean;
   callIdeas: CallIdeas;
   onIdeas: (ideas: CourseIdeas) => void;
 }) {
   const [regenerating, setRegenerating] = useState(false);
-  const [applying, startApply] = useTransition();
   const [message, setMessage] = useState<{ tone: 'error' | 'success'; text: string } | null>(null);
-  const [appliedAt, setAppliedAt] = useState(idea.applied_at);
   const free = idea.verdict === 'keep_ai_free';
   const cardId = `idea-${idea.assignment_id}`;
   const headingId = `${cardId}-title`;
@@ -42,17 +34,6 @@ export function IdeaCard({
       setMessage({ tone: 'success', text: 'Here’s a new idea.' });
     } else setMessage({ tone: 'error', text: result.error ?? 'Something went wrong. Try again.' });
   };
-
-  const apply = () =>
-    startApply(async () => {
-      setMessage(null);
-      const result = await applyIdeaRule(courseId, idea.assignment_id);
-      if (result.error) setMessage({ tone: 'error', text: result.error });
-      else {
-        setAppliedAt(new Date().toISOString());
-        setMessage({ tone: 'success', text: result.saved ?? 'Saved.' });
-      }
-    });
 
   return (
     <article id={cardId} tabIndex={-1} aria-labelledby={headingId} className="scroll-mt-20 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#BA0C2F] bg-white border border-neutral-300 rounded-2xl p-5 sm:p-6 space-y-4">
@@ -110,37 +91,6 @@ export function IdeaCard({
           </section>
         )}
       </div>
-
-      <section className="space-y-2 border-t border-dashed border-neutral-300 pt-4">
-        <div className="flex flex-wrap items-center gap-2">
-          <h4 className="text-sm font-bold text-neutral-900">Suggested rule in CompassAI:</h4>
-          <LevelChip level={idea.suggested_ai_level} />
-        </div>
-        {idea.student_comment && <p className="text-sm italic text-neutral-700">“{idea.student_comment}”</p>}
-        <div className="flex flex-wrap items-center gap-3">
-          <button
-            type="button"
-            onClick={apply}
-            disabled={applying}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold bg-white border-2 border-neutral-900 text-neutral-900 hover:bg-neutral-50 disabled:opacity-60 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#BA0C2F]"
-          >
-            {applying ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : <CheckCircle2 className="w-4 h-4" aria-hidden="true" />}
-            Use this rule in CompassAI
-          </button>
-          {appliedAt && (
-            <span className="text-xs text-neutral-600">
-              Used {new Date(appliedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}.{' '}
-              <Link href={`/instructor/courses/${courseId}`} className="underline underline-offset-2 hover:text-[#BA0C2F]">
-                Confirm it on the course page
-              </Link>
-            </span>
-          )}
-        </div>
-        <p className="text-xs text-neutral-600">
-          This marks the assignment “Needs review”. Students don’t see the change until you confirm it on the course page.
-          {published && ' Until then, students won’t see this assignment’s rule at all.'}
-        </p>
-      </section>
 
       {message && <FormAlert tone={message.tone}>{message.text}</FormAlert>}
 
