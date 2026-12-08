@@ -31,11 +31,26 @@ Community-led. One channel first: r/OSU, with a tagged link (`?ref=reddit-osu`).
 **North Star:** students who got a Compass answer about their own assignment in the last 30 days.
 **Objective:** get OSU students outside our team to check their AI rules in Compass before they use AI on an assignment.
 
-| Step | Key result | Today | Dec 2 target |
-| --- | --- | --- | --- |
-| Top: who reaches us | Sign-ups that came through a tagged channel | 0 of 1 tracked sign-up (45 visitors since Nov 10, none tagged) | 5 |
-| Middle: who gets through setup | Students who saved a course to My Courses | 1 of 5 student accounts | 6 |
-| Bottom: North Star | Students who got a Compass answer about their own assignment, last 30 days | 2 of 5 student accounts (both on our team) | 8, at least 5 from outside our team |
-| Buyers | An instructor outside our team publishes a course | 0 of 2 instructors (both ours) | 1 |
+*Updated Mon, Nov 30. The Nov 30 column uses the same rules as results.md: rows tagged test, instructor accounts and accounts we used for testing are left out, which is why some Nov 18 counts are higher.*
 
-Headline experiment (#57): A 5 people, B 7 so far. We don't compare the versions until Mon, Nov 30.
+| Step | Key result | Nov 18 | Nov 30 | Dec 2 target |
+| --- | --- | --- | --- | --- |
+| Top: who reaches us | Sign-ups that came through a tagged channel | 0 of 1 tracked sign-up (45 visitors since Nov 10, none tagged) | 0 of 0 sign-ups (41 visitors, Nov 10 to Nov 30, none tagged). The Nov 18 sign-up was later used for testing, so it was most likely ours | 5: missed |
+| Middle: who gets through setup | Students who saved a course to My Courses | 1 of 5 student accounts | 0 new saves (Nov 17 to Nov 30, since save tracking began) | 6: missed |
+| Bottom: North Star | Students who got a Compass answer about their own assignment, last 30 days | 2 of 5 student accounts (both on our team) | 1 of 3 student accounts (Oct 31 to Nov 30), 0 from outside our team | 8, at least 5 from outside our team: missed |
+| Buyers | An instructor outside our team publishes a course | 0 of 2 instructors (both ours) | 0 of 2 instructors (both ours) | 1: missed |
+
+Headline experiment (#57), Nov 16 to Nov 30: version A, 0 of 6 visitors signed up; version B (COAM), 0 of 6 signed up. Our goal was 3 of the first 30 on version B, so we missed, and 6 visitors per version is too few to tell the headlines apart. Full readout: [`results.md`](results.md).
+
+## 7. What it costs, and who pays
+
+- **Cost to run:** about $0.53 a month, all model calls (164 Compass answers at about $0.003 each and 7 syllabus imports at about $0.004 each, last 30 days, including our testing). Vercel and Supabase are on free plans, and the app sends no email of its own. Our hours are the real cost.
+- **Who pays:** nobody yet. Students use it free. In our September survey, 21 students said $10.50 to $20 a semester is acceptable and $11 is the best price, but nobody has been asked to pay.
+- **Our price decision:** test $11 a semester before charging anything. We drafted an ask to the Drake Institute for Teaching and Learning, as a possible OSU payer for a pilot, but didn't send it.
+
+## 8. After Dec 9
+
+- **How it gets paid for:** it doesn't need to be. With almost no use, it costs about $0 a month, and the AI key only costs money when someone asks a question.
+- **Who runs it:** nobody. Dylan, Vishal and Nathan all stop on Wed, Dec 9. Vishal keeps owning the Vercel and Supabase projects until someone takes them over.
+- **What it costs:** about $0 a month. The Supabase database pauses after about a week with no use; restoring it takes a few minutes.
+- **What happens next:** the site stays up and the repo stays public, so a new team, Builders Studio or an OSU office can restart it from [`HANDOFF.md`](HANDOFF.md). Because nobody will look after it, we delete the user data by [ASK THE TEAM: date, and who does it], unless someone takes it over first.
