@@ -21,8 +21,9 @@ export default function IdeasPage(props: PageProps<'/instructor/courses/[id]/ide
   );
 }
 
-async function Ideas({ params }: PageProps<'/instructor/courses/[id]/ideas'>) {
+async function Ideas({ params, searchParams }: PageProps<'/instructor/courses/[id]/ideas'>) {
   const { id } = await params;
+  const { tab } = await searchParams;
   const user = await getCurrentUser();
   if (!user) redirect(`/sign-in?next=/instructor/courses/${encodeURIComponent(id)}/ideas`);
   if (user.role !== 'instructor') return <NotAllowed email={user.email} reason="student" />;
@@ -57,8 +58,8 @@ async function Ideas({ params }: PageProps<'/instructor/courses/[id]/ideas'>) {
             Using AI in {course.code ?? 'your course'}
           </h1>
           <p className="text-sm text-neutral-700 max-w-2xl">
-            Suggestions for where AI can help students learn, explained step by step. You choose what to use, and nothing
-            changes for students until you confirm it.
+            Suggestions based on your syllabus for where AI can help students learn, explained step by step. You choose what
+            to use, and nothing changes for students until you confirm it.
           </p>
         </div>
 
@@ -71,6 +72,7 @@ async function Ideas({ params }: PageProps<'/instructor/courses/[id]/ideas'>) {
           assignmentCount={ctx.assignments.length}
           initialIdeas={ctx.saved}
           generatedAt={ctx.generatedAt}
+          initialTab={tab === 'rules' ? 'rules' : 'ideas'}
         />
       </main>
     </>
